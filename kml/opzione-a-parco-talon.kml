@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>Opzione A · San Luca e discesa al Parco della Chiusa</name>
+    <description>Sabato 28 nov 2026, partenza 11:30 da Piazza Maggiore. 7,2 km, +225 m. Il Portico in salita, il bosco dei Bregoli in discesa.</description>
+    <Style id="routeA">
+      <LineStyle>
+        <color>ff4670e0</color>
+        <width>4</width>
+      </LineStyle>
+    </Style>
+    <Style id="routeA-pt">
+      <IconStyle>
+        <color>ff4670e0</color>
+      </IconStyle>
+    </Style>
+    <Placemark>
+      <name>Tracciato Opzione A · San Luca e discesa al Parco della Chiusa</name>
+      <styleUrl>#routeA</styleUrl>
+      <LineString>
+        <tessellate>1</tessellate>
+        <coordinates>
+          11.34298,44.49352,0
+          11.34234,44.49363,0
+          11.34186,44.49211,0
+          11.34176,44.49136,0
+          11.34020,44.49135,0
+          11.34013,44.49126,0
+          11.33976,44.49129,0
+          11.33937,44.49087,0
+          11.33874,44.49085,0
+          11.33790,44.49041,0
+          11.33785,44.49045,0
+          11.33555,44.49027,0
+          11.33441,44.49009,0
+          11.33333,44.49005,0
+          11.33254,44.49008,0
+          11.33083,44.49046,0
+          11.33081,44.49039,0
+          11.33051,44.49044,0
+          11.33081,44.49039,0
+          11.33083,44.49046,0
+          11.33073,44.49049,0
+          11.33007,44.49056,0
+          11.32351,44.49023,0
+          11.31941,44.48932,0
+          11.31780,44.48888,0
+          11.31678,44.48882,0
+          11.31641,44.48889,0
+          11.31423,44.49001,0
+          11.31103,44.49019,0
+          11.31099,44.49002,0
+          11.31080,44.49004,0
+          11.31007,44.48986,0
+          11.30932,44.48954,0
+          11.30845,44.48848,0
+          11.30464,44.48734,0
+          11.30192,44.48541,0
+          11.30276,44.48247,0
+          11.29980,44.48001,0
+          11.29791,44.47940,0
+          11.29782,44.47943,0
+          11.29755,44.47936,0
+          11.29761,44.47900,0
+          11.29779,44.47901,0
+          11.29799,44.47888,0
+          11.29820,44.47888,0
+          11.29799,44.47888,0
+          11.29779,44.47901,0
+          11.29761,44.47900,0
+          11.29759,44.47913,0
+          11.29738,44.47913,0
+          11.29666,44.47939,0
+          11.29587,44.47931,0
+          11.29511,44.47895,0
+          11.29492,44.47881,0
+          11.29454,44.47812,0
+          11.29458,44.47751,0
+          11.29477,44.47696,0
+          11.29464,44.47625,0
+          11.29450,44.47607,0
+          11.29393,44.47581,0
+          11.29302,44.47519,0
+          11.29279,44.47512,0
+          11.29263,44.47512,0
+          11.29188,44.47543,0
+          11.29116,44.47584,0
+          11.29092,44.47607,0
+          11.29044,44.47630,0
+          11.28852,44.47658,0
+          11.28831,44.47641,0
+          11.28834,44.47634,0
+          11.28822,44.47632,0
+          11.28830,44.47628,0
+          11.28825,44.47623,0
+          11.28804,44.47620,0
+          11.28786,44.47633,0
+          11.28780,44.47632,0
+          11.28779,44.47642,0
+          11.28773,44.47639,0
+          11.28770,44.47657,0
+          11.28773,44.47639,0
+          11.28760,44.47634,0
+          11.28750,44.47638,0
+          11.28705,44.47509,0
+          11.28701,44.47463,0
+          11.28739,44.47440,0
+          11.28696,44.47442,0
+          11.28679,44.47456,0
+          11.28672,44.47486,0
+          11.28678,44.47544,0
+          11.28675,44.47577,0
+          11.28665,44.47596,0
+          11.28670,44.47668,0
+          11.28662,44.47683,0
+          11.28652,44.47690,0
+          11.28502,44.47702,0
+          11.28519,44.47561,0
+          11.28497,44.47506,0
+          11.28506,44.47477,0
+        </coordinates>
+      </LineString>
+    </Placemark>
+    <Placemark>
+      <name>1. Piazza Maggiore</name>
+      <description>Si parte dal Nettuno e si prende Via d'Azeglio, poi Via Collegio di Spagna e Via Saragozza. (km 0,0, 65 m)</description>
+      <styleUrl>#routeA-pt</styleUrl>
+      <Point><coordinates>11.34298,44.49352,0</coordinates></Point>
+    </Placemark>
+    <Placemark>
+      <name>2. Porta Saragozza</name>
+      <description>Qui comincia il Portico di San Luca: 666 archi e quasi 4 km di portico continuo, Patrimonio UNESCO. (km 1,3, 65 m)</description>
+      <styleUrl>#routeA-pt</styleUrl>
+      <Point><coordinates>11.33060,44.49050,0</coordinates></Point>
+    </Placemark>
+    <Placemark>
+      <name>3. Arco del Meloncello</name>
+      <description>Il portico scavalca la strada con un arco barocco. Da qui la salita vera, tra le cappelle dei Misteri. (km 2,9, 70 m)</description>
+      <styleUrl>#routeA-pt</styleUrl>
+      <Point><coordinates>11.31127,44.49017,0</coordinates></Point>
+    </Placemark>
+    <Placemark>
+      <name>4. Santuario di San Luca</name>
+      <description>In cima al Colle della Guardia: vista sulla città e sull'Appennino, sosta breve prima di scegliere. (km 4,9, 280 m)</description>
+      <styleUrl>#routeA-pt</styleUrl>
+      <Point><coordinates>11.29820,44.47888,0</coordinates></Point>
+    </Placemark>
+    <Placemark>
+      <name>5. Sentiero dei Bregoli (CAI 112/A)</name>
+      <description>Discesa nel bosco sul versante di Casalecchio, ripida e con qualche gradino in terra. (km 6,2, 155 m)</description>
+      <styleUrl>#routeA-pt</styleUrl>
+      <Point><coordinates>11.28770,44.47657,0</coordinates></Point>
+    </Placemark>
+    <Placemark>
+      <name>6. Parco della Chiusa · Villa Talon</name>
+      <description>Ingresso del Parco della Chiusa (Parco Talon), a due passi dal centro di Casalecchio. (km 7,2, 80 m)</description>
+      <styleUrl>#routeA-pt</styleUrl>
+      <Point><coordinates>11.28506,44.47477,0</coordinates></Point>
+    </Placemark>
+  </Document>
+</kml>

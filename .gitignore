@@ -1,0 +1,19 @@
+# Si pubblica solo la landing: tutto ignorato salvo la whitelist
+/*
+!/.gitignore
+!/.nojekyll
+!/index.html
+!/styles.css
+!/config.js
+!/data.js
+!/photos.js
+!/pois.js
+!/weather.js
+!/app.js
+!/sw.js
+!/manifest.webmanifest
+!/icons/
+!/img/
+!/kml/
+.DS_Store
+*.md

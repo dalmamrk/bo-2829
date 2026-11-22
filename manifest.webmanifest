@@ -1,0 +1,30 @@
+{
+  "name": "Bologna · dai Portici ai Colli",
+  "short_name": "BO 28–29",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#120E0D",
+  "theme_color": "#120E0D",
+  "lang": "it",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

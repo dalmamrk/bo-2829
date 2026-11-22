@@ -82,6 +82,88 @@
     return DATA.routes.find((r) => r.id === state.routeId) || DATA.routes[0];
   }
 
+  function getPhoto(wpId) {
+    const photos = window.BONO_PHOTOS;
+    if (!photos || !photos.items) return null;
+    const key = (photos.aliases && photos.aliases[wpId]) || wpId;
+    return photos.items[key] || null;
+  }
+
+  function buildPhotoCredit(photo, cls) {
+    const creditEl = document.createElement("div");
+    if (cls) creditEl.className = cls;
+    const prefix = document.createTextNode("Foto: ");
+    const authorLink = document.createElement("a");
+    authorLink.href = photo.credit.sourceUrl;
+    authorLink.target = "_blank";
+    authorLink.rel = "noopener noreferrer";
+    authorLink.textContent = photo.credit.author;
+    const sep = document.createTextNode(" · ");
+    const licLink = document.createElement("a");
+    licLink.href = photo.credit.licenseUrl;
+    licLink.target = "_blank";
+    licLink.rel = "noopener noreferrer";
+    licLink.textContent = photo.credit.license;
+    creditEl.append(prefix, authorLink, sep, licLink);
+    return creditEl;
+  }
+
+  /* -------------------- 1b. PhotoLightbox (<dialog>) -------------------- */
+  const PhotoLightbox = (function () {
+    const dialog = document.getElementById("photo-lightbox");
+    const titleEl = document.getElementById("photo-lightbox-title");
+    const imgEl = document.getElementById("photo-lightbox-img");
+    const captionEl = document.getElementById("photo-lightbox-caption");
+    const creditEl = document.getElementById("photo-lightbox-credit");
+    const closeBtn = document.getElementById("photo-lightbox-close");
+
+    if (dialog && closeBtn) {
+      closeBtn.addEventListener("click", () => dialog.close());
+
+      if (!("closedBy" in HTMLDialogElement.prototype)) {
+        const isOutside = (e) => {
+          const r = dialog.getBoundingClientRect();
+          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        let pressedOutside = false;
+        dialog.addEventListener("pointerdown", (e) => {
+          pressedOutside = isOutside(e);
+        });
+        dialog.addEventListener("pointerup", (e) => {
+          if (pressedOutside && isOutside(e)) dialog.close();
+          pressedOutside = false;
+        });
+      }
+    }
+
+    if (imgEl) {
+      imgEl.addEventListener("error", () => {
+        if (!imgEl.dataset.fallbackApplied && imgEl.dataset.src640) {
+          imgEl.dataset.fallbackApplied = "1";
+          imgEl.removeAttribute("srcset");
+          imgEl.removeAttribute("sizes");
+          imgEl.src = imgEl.dataset.src640;
+        }
+      });
+    }
+
+    function open(wpName, photo) {
+      if (!dialog || !photo) return;
+      titleEl.textContent = wpName;
+      imgEl.dataset.fallbackApplied = "";
+      imgEl.dataset.src640 = photo.src640;
+      imgEl.src = photo.src640;
+      imgEl.srcset = `${photo.src640} 640w, ${photo.src1280} 1280w`;
+      imgEl.sizes = "100vw";
+      imgEl.alt = photo.alt || "";
+      captionEl.textContent = photo.caption || "";
+      creditEl.replaceChildren(buildPhotoCredit(photo, ""));
+      dialog.showModal();
+    }
+
+    return { open };
+  })();
+
   /* -------------------- 2. ThemeManager -------------------- */
   const ThemeManager = (function () {
     const btn = document.getElementById("theme-toggle");
@@ -429,32 +511,6 @@
       }).addTo(map);
     }
 
-    function getPhoto(wpId) {
-      const photos = window.BONO_PHOTOS;
-      if (!photos || !photos.items) return null;
-      const key = (photos.aliases && photos.aliases[wpId]) || wpId;
-      return photos.items[key] || null;
-    }
-
-    function buildPhotoCredit(photo, cls) {
-      const creditEl = document.createElement("div");
-      creditEl.className = cls;
-      const prefix = document.createTextNode("Foto: ");
-      const authorLink = document.createElement("a");
-      authorLink.href = photo.credit.sourceUrl;
-      authorLink.target = "_blank";
-      authorLink.rel = "noopener noreferrer";
-      authorLink.textContent = photo.credit.author;
-      const sep = document.createTextNode(" · ");
-      const licLink = document.createElement("a");
-      licLink.href = photo.credit.licenseUrl;
-      licLink.target = "_blank";
-      licLink.rel = "noopener noreferrer";
-      licLink.textContent = photo.credit.license;
-      creditEl.append(prefix, authorLink, sep, licLink);
-      return creditEl;
-    }
-
     function buildPopupNode(wp, idx) {
       const box = document.createElement("div");
       box.className = "bono-popup";
@@ -545,6 +601,7 @@
       markersLayer = L.layerGroup().addTo(map);
       poisLayer = L.layerGroup().addTo(map);
       gpsLayer = L.layerGroup().addTo(map);
+      renderLodging();
 
       if (state.mapLocked) {
         unlockOverlay.hidden = false;
@@ -631,9 +688,71 @@
 
       if (shouldFit) {
         const allCoords = [...active.trackShared, ...active.trackExtension];
+        // L'alloggio resta sempre nell'inquadratura
+        if (DATA.lodging) allCoords.push([DATA.lodging.lat, DATA.lodging.lng]);
         map.fitBounds(allCoords, { padding: [26, 26] });
       }
       renderPois();
+    }
+
+    // Alloggio: marker fisso con icona a casetta, indipendente dall'opzione scelta
+    function renderLodging() {
+      const lodging = DATA.lodging;
+      if (!map || !lodging) return;
+      const SVG_NS = "http://www.w3.org/2000/svg";
+      const el = document.createElement("div");
+      el.className = "lodging-marker";
+      const svg = document.createElementNS(SVG_NS, "svg");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("width", "18");
+      svg.setAttribute("height", "18");
+      svg.setAttribute("aria-hidden", "true");
+      const roof = document.createElementNS(SVG_NS, "path");
+      roof.setAttribute("d", "M3 11.5 12 4l9 7.5");
+      const body = document.createElementNS(SVG_NS, "path");
+      body.setAttribute("d", "M5.5 10v9.5h5v-5h3v5h5V10");
+      [roof, body].forEach((p) => {
+        p.setAttribute("fill", "none");
+        p.setAttribute("stroke", "currentColor");
+        p.setAttribute("stroke-width", "2.2");
+        p.setAttribute("stroke-linecap", "round");
+        p.setAttribute("stroke-linejoin", "round");
+        svg.appendChild(p);
+      });
+      el.appendChild(svg);
+      const icon = L.divIcon({
+        className: "",
+        html: el,
+        iconSize: [32, 32],
+        iconAnchor: [16, 16],
+        popupAnchor: [0, -16]
+      });
+      const m = L.marker([lodging.lat, lodging.lng], {
+        icon,
+        title: `${lodging.name} · ${lodging.address}`,
+        alt: `${lodging.name}, ${lodging.address}`,
+        zIndexOffset: 1000
+      }).addTo(map);
+
+      const box = document.createElement("div");
+      box.className = "bono-popup";
+      const title = document.createElement("strong");
+      title.textContent = lodging.name;
+      const addr = document.createElement("div");
+      addr.textContent = lodging.address;
+      box.append(title, addr);
+      if (lodging.note) {
+        const note = document.createElement("div");
+        note.textContent = lodging.note;
+        box.appendChild(note);
+      }
+      const link = document.createElement("a");
+      link.href = `https://www.google.com/maps/dir/?api=1&destination=${lodging.lat},${lodging.lng}&travelmode=walking`;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "Portami qui ↗";
+      box.appendChild(link);
+      m.bindPopup(box);
     }
 
     const POI_CAT_META = {
@@ -889,15 +1008,14 @@
     function renderSaturday(route, timing) {
       satTimeline.replaceChildren();
       const rows = [
-        { time: "~11:00", title: "Arrivo a Bologna", desc: "Zaini in deposito o check-in veloce, poi un caffè in centro." },
-        { time: fromMin(state.startMin), title: "Partenza da Piazza Maggiore", desc: "Via d'Azeglio, Via Saragozza, Porta Saragozza e poi il Portico di San Luca." },
+        { time: fromMin(state.startMin), title: "Partenza a piedi da Piazza Maggiore", desc: "Via d'Azeglio, Via Saragozza, Porta Saragozza e poi il Portico di San Luca." },
         { time: "~" + fromMin(timing.sanLucaArrivalMin), title: "Santuario di San Luca", desc: `In cima al Colle della Guardia: vista e sosta di ${state.stopMin} min.` },
         {
           time: `${fromMin(timing.sanLucaDepartMin)}–${fromMin(timing.finishMin)}`,
           title: `Opzione ${route.code} · ${route.shortTitle}`,
           desc: `${route.returnType} (${timing.lightText}).`
         },
-        { time: "Sera", title: "Centro & Cena", desc: "Aperitivo tra Pratello e Mercato delle Erbe, poi cena bolognese." }
+        { time: "~19:00", title: "Spuntino/cena", desc: "Degustazione di prosciutti crudi e stagionature di parmigiano." }
       ];
 
       rows.forEach((item) => {
@@ -1046,50 +1164,60 @@
         desc.textContent = wp.detail;
         body.append(title, meta, desc);
 
-        const photos = window.BONO_PHOTOS;
-        const photoKey = photos && photos.aliases && photos.aliases[wp.id] ? photos.aliases[wp.id] : wp.id;
-        const photo = photos && photos.items ? photos.items[photoKey] : null;
+        const photo = getPhoto(wp.id);
+        li.append(tSpan, body);
+
         if (photo) {
-          const figure = document.createElement("figure");
-          figure.className = "wp-photo";
+          const thumbBtn = document.createElement("button");
+          thumbBtn.type = "button";
+          thumbBtn.className = "wp-thumb";
+          thumbBtn.setAttribute("aria-label", `Apri la foto: ${wp.name}`);
+          thumbBtn.setAttribute("aria-haspopup", "dialog");
 
           const img = document.createElement("img");
           img.src = photo.src640;
-          img.srcset = `${photo.src640} 640w, ${photo.src1280} 1280w`;
-          img.sizes = "(min-width: 768px) 520px, 100vw";
-          img.width = photo.width;
-          img.height = photo.height;
-          img.style.aspectRatio = `${photo.width} / ${photo.height}`;
+          img.width = 64;
+          img.height = 64;
           img.loading = "lazy";
           img.decoding = "async";
-          img.alt = photo.alt;
-          img.addEventListener("error", () => figure.remove());
+          img.alt = "";
+          img.addEventListener("error", () => thumbBtn.remove());
 
-          const figcaption = document.createElement("figcaption");
-          figcaption.className = "wp-photo__caption";
-          const capText = document.createElement("span");
-          capText.textContent = photo.caption;
+          const iconWrap = document.createElement("span");
+          iconWrap.className = "wp-thumb__icon";
+          iconWrap.setAttribute("aria-hidden", "true");
+          const svgNS = "http://www.w3.org/2000/svg";
+          const svg = document.createElementNS(svgNS, "svg");
+          svg.setAttribute("width", "12");
+          svg.setAttribute("height", "12");
+          svg.setAttribute("viewBox", "0 0 24 24");
+          svg.setAttribute("fill", "none");
+          svg.setAttribute("stroke", "currentColor");
+          svg.setAttribute("stroke-width", "2.5");
+          svg.setAttribute("stroke-linecap", "round");
+          svg.setAttribute("stroke-linejoin", "round");
+          const p1 = document.createElementNS(svgNS, "polyline");
+          p1.setAttribute("points", "15 3 21 3 21 9");
+          const p2 = document.createElementNS(svgNS, "polyline");
+          p2.setAttribute("points", "9 21 3 21 3 15");
+          const l1 = document.createElementNS(svgNS, "line");
+          l1.setAttribute("x1", "21");
+          l1.setAttribute("y1", "3");
+          l1.setAttribute("x2", "14");
+          l1.setAttribute("y2", "10");
+          const l2 = document.createElementNS(svgNS, "line");
+          l2.setAttribute("x1", "3");
+          l2.setAttribute("y1", "21");
+          l2.setAttribute("x2", "10");
+          l2.setAttribute("y2", "14");
+          svg.append(p1, p2, l1, l2);
+          iconWrap.appendChild(svg);
 
-          const creditEl = document.createElement("span");
-          creditEl.className = "wp-photo__credit";
-          const authorLink = document.createElement("a");
-          authorLink.href = photo.credit.sourceUrl;
-          authorLink.target = "_blank";
-          authorLink.rel = "noopener noreferrer";
-          authorLink.textContent = photo.credit.author;
-          const licLink = document.createElement("a");
-          licLink.href = photo.credit.licenseUrl;
-          licLink.target = "_blank";
-          licLink.rel = "noopener noreferrer";
-          licLink.textContent = photo.credit.license;
-          creditEl.append("Foto: ", authorLink, " · ", licLink);
-
-          figcaption.append(capText, creditEl);
-          figure.append(img, figcaption);
-          body.appendChild(figure);
+          thumbBtn.append(img, iconWrap);
+          thumbBtn.addEventListener("click", () => PhotoLightbox.open(wp.name, photo));
+          li.appendChild(thumbBtn);
         }
 
-        li.append(tSpan, body);
         detailWaypoints.appendChild(li);
       });
 
@@ -1306,21 +1434,8 @@
       const capText = document.createElement("span");
       capText.textContent = photo.caption;
 
-      const creditEl = document.createElement("span");
-      creditEl.className = "wp-photo__credit";
-      const authorLink = document.createElement("a");
-      authorLink.href = photo.credit.sourceUrl;
-      authorLink.target = "_blank";
-      authorLink.rel = "noopener noreferrer";
-      authorLink.textContent = photo.credit.author;
-      const licLink = document.createElement("a");
-      licLink.href = photo.credit.licenseUrl;
-      licLink.target = "_blank";
-      licLink.rel = "noopener noreferrer";
-      licLink.textContent = photo.credit.license;
-      creditEl.append("Foto: ", authorLink, " · ", licLink);
-
-      figcaption.append(capText, creditEl);
+      // Crediti nascosti nella galleria per scelta di Marco (2026-11-22): restano in photos.js
+      figcaption.append(capText);
       figure.append(img, figcaption);
       container.appendChild(figure);
     });

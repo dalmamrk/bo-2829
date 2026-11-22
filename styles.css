@@ -1086,76 +1086,211 @@ input[type="range"] {
   margin: 0 0 1.25rem;
   padding: 0;
   display: grid;
-  gap: 0.65rem;
+  gap: 0.5rem;
 }
 
 .waypoints-timeline li {
   display: grid;
-  grid-template-columns: 58px 1fr;
-  gap: 0.75rem;
+  grid-template-columns: 44px 1fr auto;
+  gap: 0.5rem;
   align-items: start;
-  padding: 0.6rem 0.75rem;
+  padding: 0.5rem 0.6rem;
   border-radius: var(--radius-sm);
   background: var(--surface-elevated);
   border-left: 3px solid var(--wp-color, var(--accent));
 }
 
+.waypoints-timeline li > div {
+  min-width: 0;
+}
+
 .wp-time {
-  font-size: 0.86rem;
+  font-size: 0.8rem;
   font-weight: 600;
   color: var(--wp-color, var(--accent));
 }
 
 .wp-meta {
-  font-size: 0.78rem;
+  display: block;
+  font-size: 0.75rem;
   color: var(--text-muted);
-  margin-left: 0.4rem;
+  margin-left: 0;
 }
 
 .wp-desc {
   margin: 0.15rem 0 0;
-  font-size: 0.88rem;
-  color: var(--text-muted);
-}
-
-/* Waypoint & Popup Photos */
-.wp-photo {
-  margin: 0.6rem 0 0;
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-  background: var(--surface);
-  border: 1px solid var(--border);
-}
-
-.wp-photo img {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-height: 260px;
-  object-fit: cover;
-}
-
-@media (min-width: 768px) {
-  .wp-photo img {
-    max-height: 320px;
-  }
-}
-
-.wp-photo__caption {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  padding: 0.5rem 0.65rem;
   font-size: 0.82rem;
   line-height: 1.38;
   color: var(--text-muted);
 }
 
+@media (min-width: 600px) {
+  .waypoints-timeline {
+    gap: 0.65rem;
+  }
+
+  .waypoints-timeline li {
+    grid-template-columns: 58px 1fr auto;
+    gap: 0.75rem;
+    padding: 0.6rem 0.75rem;
+  }
+
+  .wp-time {
+    font-size: 0.86rem;
+  }
+
+  .wp-meta {
+    display: inline;
+    font-size: 0.78rem;
+    margin-left: 0.4rem;
+  }
+
+  .wp-desc {
+    font-size: 0.88rem;
+    line-height: 1.45;
+  }
+}
+
+/* Waypoint Thumbnails & Photo Lightbox */
+.wp-thumb {
+  position: relative;
+  display: block;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  overflow: hidden;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.wp-thumb:hover {
+  border-color: var(--accent);
+}
+
+.wp-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.wp-thumb__icon {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  background: rgba(18, 14, 13, 0.78);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  pointer-events: none;
+}
+
+.photo-lightbox {
+  padding: 0;
+  width: min(94vw, 760px);
+  max-width: none;
+  max-height: 90dvh;
+  margin: auto;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+
+.photo-lightbox[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.photo-lightbox:modal {
+  overscroll-behavior: contain;
+}
+
+.photo-lightbox::backdrop {
+  background: rgba(12, 9, 8, 0.78);
+  backdrop-filter: blur(4px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.photo-lightbox__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.photo-lightbox__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  line-height: 1.25;
+}
+
+.photo-lightbox__close {
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-elevated);
+  color: var(--text);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.photo-lightbox__close:hover {
+  border-color: var(--accent);
+}
+
+.photo-lightbox__body {
+  padding: 0.85rem 1rem 1rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.photo-lightbox__img {
+  display: block;
+  width: 100%;
+  max-height: 70vh;
+  height: auto;
+  object-fit: contain;
+  border-radius: var(--radius-sm);
+  background: #0D0A09;
+}
+
+.photo-lightbox__caption {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: var(--text);
+}
+
+.photo-lightbox__credit,
 .wp-photo__credit {
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   color: var(--text-muted);
 }
 
+.wp-photo__credit {
+  font-size: 0.72rem;
+}
+
+.photo-lightbox__credit a,
 .wp-photo__credit a,
 .popup-photo-credit a {
   color: inherit;
@@ -1738,4 +1873,124 @@ input[type="range"] {
     transition-duration: 0.001ms !important;
     animation-duration: 0.001ms !important;
   }
+}
+
+/* Maiali & Mucche: locali per lo spuntino/cena di sabato */
+.spots-note {
+  margin: 0.6rem 0 0;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+}
+
+.spots-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+@media (min-width: 720px) {
+  .spots-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.spot-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.2rem;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+
+.spot-card__head h3 {
+  margin: 0.45rem 0 0.2rem;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+}
+
+.spot-card__head .day-badge {
+  max-width: 100%;
+  white-space: normal;
+}
+
+.spot-card__addr {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.spot-card__focus {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.spot-focus {
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--radius-sm);
+}
+
+.spot-focus dt {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.spot-focus dd {
+  margin: 0.2rem 0 0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--text);
+}
+
+.spot-focus--maiali {
+  background: var(--accent-soft);
+}
+
+.spot-focus--maiali dt {
+  color: var(--accent-hover);
+}
+
+.spot-focus--mucche {
+  background: var(--status-warn-bg);
+}
+
+.spot-focus--mucche dt {
+  color: var(--status-warn);
+}
+
+.spot-card__desc {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.spot-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: auto;
+}
+
+/* Marker dell'alloggio: casetta bianca su blu notte, distinta da tappe e soste */
+.lodging-marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: #1F3A68;
+  color: #FFFFFF;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
 }

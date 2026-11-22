@@ -752,6 +752,14 @@
         ]
       }
     ],
+    // Alloggio: posizione volutamente approssimata (centro di Via Fondazza, senza civico), scelta di Marco 2026-11-22
+    lodging: {
+      name: "Alloggio",
+      address: "Zona Via Fondazza",
+      lat: 44.4885,
+      lng: 11.3545,
+      note: "~16 min a piedi da Piazza Maggiore (1,4 km)"
+    },
     sundayPlan: [
       {
         time: "09:30",
@@ -766,7 +774,7 @@
       {
         time: "13:15",
         title: "Pranzo leggero prima di ripartire",
-        desc: "Mercato delle Erbe o Mercato di Mezzo, poi bagagli con calma."
+        desc: "Spuntino al Mercato delle Erbe o Mercato di Mezzo e partenza per Cuneo."
       },
       {
         time: "Rientro",

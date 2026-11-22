@@ -1,5 +1,5 @@
 // Ad ogni modifica di file precache incrementare CACHE (vN)
-const CACHE = "bonov26-v5";
+const CACHE = "bonov26-v11";
 const TILE_CACHE = "bonov26-tiles-v2";
 const MAX_TILES = 400;
 

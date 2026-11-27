@@ -1981,16 +1981,20 @@ input[type="range"] {
   margin-top: auto;
 }
 
-/* Marker dell'alloggio: casetta bianca su blu notte, distinta da tappe e soste */
-.lodging-marker {
+/* Marker del parcheggio: "P" bianca su blu segnaletica, distinta da tappe e soste */
+.parking-marker {
   display: flex;
   align-items: center;
   justify-content: center;
   width: 32px;
   height: 32px;
-  border-radius: 9px;
-  background: #1F3A68;
+  border-radius: 7px;
+  background: #0057A8;
   color: #FFFFFF;
   border: 2px solid #FFFFFF;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1;
 }

@@ -122,7 +122,7 @@
         returnDetails: {
           title: "Rientro da Casalecchio di Reno",
           summary: "Da Villa Talon si scende in pochi minuti su Via Porrettana: l'autobus Tper (linea 20) riporta in centro, oppure il treno suburbano dalle stazioni di Casalecchio arriva a Bologna Centrale in una decina di minuti. Orari aggiornati dal link qui sotto.",
-          transitUrl: "https://www.google.com/maps/dir/?api=1&origin=44.47477%2C11.28506&destination=Piazza+Maggiore%2C+Bologna&travelmode=transit"
+          transitUrl: "https://www.google.com/maps/dir/?api=1&origin=44.47477%2C11.28506&destination=Piazza+Santo+Stefano%2C+Bologna&travelmode=transit"
         },
         summary: "Si sale sotto i 666 archi del Portico fino al Santuario, poi si scende sul versante di Casalecchio lungo il Sentiero dei Bregoli, nel bosco, fino al Parco della Chiusa. È la più corta: in centro si torna con bus o treno.",
         warningNote: "Il Sentiero dei Bregoli (CAI 112/A) è ripido, con fondo a tratti sconnesso, e negli ultimi anni ha avuto chiusure per frana: controlla prima di partire che sia aperto e segui sempre la segnaletica CAI.",
@@ -752,13 +752,28 @@
         ]
       }
     ],
-    // Alloggio: posizione volutamente approssimata (centro di Via Fondazza, senza civico), scelta di Marco 2026-11-22
-    lodging: {
-      name: "Alloggio",
-      address: "Zona Via Fondazza",
-      lat: 44.4885,
-      lng: 11.3545,
-      note: "~16 min a piedi da Piazza Maggiore (1,4 km)"
+    // Parcheggio: Quick Bologna Policlinico, fuori dalle mura e dalla ZTL (scelta di Marco 2026-11-27).
+    // Posizione: civico 12 di Via Zaccherini Alvisi su OpenStreetMap (Nominatim).
+    // Sabato: parcheggio → alloggio (posa bagagli) → Piazza Maggiore; a fine giro si rientra all'alloggio.
+    // Tempi a piedi di Google Maps (~4,5 km/h), letti da Claude il 2026-11-27. L'indirizzo dell'alloggio non va qui.
+    parking: {
+      name: "Quick Bologna Policlinico",
+      address: "Via G. Zaccherini Alvisi 12, Bologna",
+      lat: 44.4948,
+      lng: 11.35986,
+      note: "Autosilo coperto e sorvegliato, aperto H24. Altezza max 2,00 m, auto a GPL non ammesse. L'auto resta qui fino a domenica.",
+      navQuery: "Quick Parking Bologna Policlinico, Via Giovanna Zaccherini Alvisi 12, 40138 Bologna",
+      parkMin: 5,
+      walkToLodging: { km: 1.2, min: 16 },
+      lodgingStopMin: 15,
+      lodgingOpenTime: "10:30",
+      walkLodgingToStart: { km: 1.3, min: 19 },
+      walkBackToLodging: {
+        talon: { mode: "transit", via: "bus 20 e 14", min: 45 },
+        spada: { mode: "walk", from: "Porta Saragozza", km: 2.2, min: 30 },
+        ghigi: { mode: "walk", from: "Porta San Mamolo", km: 1.7, min: 22 }
+      },
+      sundayWalkMin: 16
     },
     sundayPlan: [
       {
@@ -775,6 +790,11 @@
         time: "13:15",
         title: "Pranzo leggero prima di ripartire",
         desc: "Spuntino al Mercato delle Erbe o Mercato di Mezzo e partenza per Cuneo."
+      },
+      {
+        time: "~14:40",
+        title: "Bagagli e a piedi al parcheggio",
+        desc: "Dall'alloggio ~16 min a piedi fino al Quick Policlinico, partenza verso le 15:00."
       },
       {
         time: "Rientro",

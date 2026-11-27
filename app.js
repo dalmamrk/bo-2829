@@ -601,7 +601,7 @@
       markersLayer = L.layerGroup().addTo(map);
       poisLayer = L.layerGroup().addTo(map);
       gpsLayer = L.layerGroup().addTo(map);
-      renderLodging();
+      renderParking();
 
       if (state.mapLocked) {
         unlockOverlay.hidden = false;
@@ -688,38 +688,20 @@
 
       if (shouldFit) {
         const allCoords = [...active.trackShared, ...active.trackExtension];
-        // L'alloggio resta sempre nell'inquadratura
-        if (DATA.lodging) allCoords.push([DATA.lodging.lat, DATA.lodging.lng]);
+        // Il parcheggio resta sempre nell'inquadratura
+        if (DATA.parking) allCoords.push([DATA.parking.lat, DATA.parking.lng]);
         map.fitBounds(allCoords, { padding: [26, 26] });
       }
       renderPois();
     }
 
-    // Alloggio: marker fisso con icona a casetta, indipendente dall'opzione scelta
-    function renderLodging() {
-      const lodging = DATA.lodging;
-      if (!map || !lodging) return;
-      const SVG_NS = "http://www.w3.org/2000/svg";
+    // Parcheggio: marker fisso con "P" blu segnaletica, indipendente dall'opzione scelta
+    function renderParking() {
+      const p = DATA.parking;
+      if (!map || !p) return;
       const el = document.createElement("div");
-      el.className = "lodging-marker";
-      const svg = document.createElementNS(SVG_NS, "svg");
-      svg.setAttribute("viewBox", "0 0 24 24");
-      svg.setAttribute("width", "18");
-      svg.setAttribute("height", "18");
-      svg.setAttribute("aria-hidden", "true");
-      const roof = document.createElementNS(SVG_NS, "path");
-      roof.setAttribute("d", "M3 11.5 12 4l9 7.5");
-      const body = document.createElementNS(SVG_NS, "path");
-      body.setAttribute("d", "M5.5 10v9.5h5v-5h3v5h5V10");
-      [roof, body].forEach((p) => {
-        p.setAttribute("fill", "none");
-        p.setAttribute("stroke", "currentColor");
-        p.setAttribute("stroke-width", "2.2");
-        p.setAttribute("stroke-linecap", "round");
-        p.setAttribute("stroke-linejoin", "round");
-        svg.appendChild(p);
-      });
-      el.appendChild(svg);
+      el.className = "parking-marker";
+      el.textContent = "P";
       const icon = L.divIcon({
         className: "",
         html: el,
@@ -727,31 +709,43 @@
         iconAnchor: [16, 16],
         popupAnchor: [0, -16]
       });
-      const m = L.marker([lodging.lat, lodging.lng], {
+      const markerLabel = `Parcheggio · ${p.name}`;
+      const m = L.marker([p.lat, p.lng], {
         icon,
-        title: `${lodging.name} · ${lodging.address}`,
-        alt: `${lodging.name}, ${lodging.address}`,
+        title: markerLabel,
+        alt: markerLabel,
         zIndexOffset: 1000
       }).addTo(map);
 
       const box = document.createElement("div");
       box.className = "bono-popup";
       const title = document.createElement("strong");
-      title.textContent = lodging.name;
+      title.textContent = p.name;
       const addr = document.createElement("div");
-      addr.textContent = lodging.address;
+      addr.textContent = p.address;
       box.append(title, addr);
-      if (lodging.note) {
+      if (p.note) {
         const note = document.createElement("div");
-        note.textContent = lodging.note;
+        note.textContent = p.note;
         box.appendChild(note);
       }
-      const link = document.createElement("a");
-      link.href = `https://www.google.com/maps/dir/?api=1&destination=${lodging.lat},${lodging.lng}&travelmode=walking`;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      link.textContent = "Portami qui ↗";
-      box.appendChild(link);
+      const dest = encodeURIComponent(p.navQuery);
+      const linksWrap = document.createElement("div");
+      linksWrap.style.display = "flex";
+      linksWrap.style.gap = "0.75rem";
+      linksWrap.style.flexWrap = "wrap";
+      [
+        { label: "In auto ↗", mode: "driving" },
+        { label: "A piedi ↗", mode: "walking" }
+      ].forEach(({ label, mode }) => {
+        const link = document.createElement("a");
+        link.href = `https://www.google.com/maps/dir/?api=1&destination=${dest}&travelmode=${mode}`;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = label;
+        linksWrap.appendChild(link);
+      });
+      box.appendChild(linksWrap);
       m.bindPopup(box);
     }
 
@@ -1007,16 +1001,69 @@
 
     function renderSaturday(route, timing) {
       satTimeline.replaceChildren();
-      const rows = [
+      const P = DATA.parking;
+      const rows = [];
+
+      if (P && P.walkToLodging && P.walkLodgingToStart) {
+        const f5 = (m) => Math.floor(m / 5) * 5;
+        const esco = f5(state.startMin - P.walkLodgingToStart.min);
+        const inAlloggio = esco - P.lodgingStopMin;
+        const arrivoAuto = f5(inAlloggio - P.walkToLodging.min - P.parkMin);
+        const kmToLodging = P.walkToLodging.km.toFixed(1).replace(".", ",");
+        const kmToStart = P.walkLodgingToStart.km.toFixed(1).replace(".", ",");
+        let lodgingDesc = "Si lasciano i bagagli e si esce subito.";
+        if (P.lodgingOpenTime && inAlloggio < toMin(P.lodgingOpenTime)) {
+          lodgingDesc += ` Attenzione: l'alloggio è accessibile dalle ${P.lodgingOpenTime}, con questa partenza si arriva prima.`;
+        }
+
+        rows.push(
+          {
+            time: "~" + fromMin(arrivoAuto),
+            title: `Arrivo al ${P.name}`,
+            desc: `Si lascia l'auto, che resta qui fino a domenica, poi ~${P.walkToLodging.min} min a piedi (${kmToLodging} km) con i bagagli fino all'alloggio.`
+          },
+          {
+            time: "~" + fromMin(inAlloggio),
+            title: "All'alloggio, posa bagagli",
+            desc: lodgingDesc
+          },
+          {
+            time: "~" + fromMin(esco),
+            title: "A piedi verso Piazza Maggiore",
+            desc: `~${P.walkLodgingToStart.min} min a piedi (${kmToStart} km) dall'alloggio.`
+          }
+        );
+      }
+
+      rows.push(
         { time: fromMin(state.startMin), title: "Partenza a piedi da Piazza Maggiore", desc: "Via d'Azeglio, Via Saragozza, Porta Saragozza e poi il Portico di San Luca." },
         { time: "~" + fromMin(timing.sanLucaArrivalMin), title: "Santuario di San Luca", desc: `In cima al Colle della Guardia: vista e sosta di ${state.stopMin} min.` },
         {
           time: `${fromMin(timing.sanLucaDepartMin)}–${fromMin(timing.finishMin)}`,
           title: `Opzione ${route.code} · ${route.shortTitle}`,
           desc: `${route.returnType} (${timing.lightText}).`
-        },
-        { time: "~19:00", title: "Spuntino/cena", desc: "Degustazione di prosciutti crudi e stagionature di parmigiano." }
-      ];
+        }
+      );
+
+      const w = P && P.walkBackToLodging ? P.walkBackToLodging[route.id] : null;
+      if (w) {
+        if (w.mode === "walk") {
+          const km = w.km.toFixed(1).replace(".", ",");
+          rows.push({
+            time: "~" + fromMin(timing.finishMin + w.min),
+            title: "Rientro a piedi all'alloggio",
+            desc: `~${w.min} min a piedi (${km} km) da ${w.from}.`
+          });
+        } else if (w.mode === "transit") {
+          rows.push({
+            time: "~" + fromMin(timing.finishMin + w.min),
+            title: "Rientro all'alloggio con i mezzi",
+            desc: `In ${w.via} fino in centro e ultimo tratto a piedi, ~${w.min} min in tutto. Orari dal link dell'Opzione A.`
+          });
+        }
+      }
+
+      rows.push({ time: "~19:00", title: "Spuntino/cena", desc: "Degustazione di prosciutti crudi e stagionature di parmigiano." });
 
       rows.forEach((item) => {
         const li = document.createElement("li");
